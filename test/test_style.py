@@ -68,7 +68,7 @@ MIN_PY = {
     "test/test_style.py": 17,
     "test/test_variants.py": 9,
     "tools/mock_lcd.py": 19,
-    "tools/fetch_sdk.py": 2,
+    "tools/fetch_sdk.py": 3,
     "test/test_kplug.py": 2,
 }
 KEYWORDS = {

@@ -11,8 +11,11 @@ firmware's own copies instead and this script is not needed.
 """
 
 import hashlib
+import http.client
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 
 TAG = "v8.0.0"
@@ -27,6 +30,9 @@ FILES = {
 
 SDK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sdk")
 
+# Seconds to wait before each new try after a failed download.
+RETRY_WAITS = (2, 5, 10, 20)
+
 
 def blob_sha1(data):
     """Hash bytes the way git hashes a blob.
@@ -35,6 +41,28 @@ def blob_sha1(data):
     @return Hex SHA-1 of the git blob header plus the bytes.
     """
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def download(url):
+    """Download a URL, trying again after a temporary failure.
+
+    Server errors (5xx), rate limiting (429) and network errors are retried.
+    Any other HTTP error, such as 404, fails at once.
+
+    @param url Address to read.
+    @return Response body as bytes.
+    """
+    for wait in RETRY_WAITS + (None,):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                return r.read()
+        except (OSError, http.client.HTTPException) as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code < 500 and e.code != 429:
+                raise
+            if wait is None:
+                raise
+            print("%s: %s, trying again in %d s" % (url, e, wait), file=sys.stderr)
+            time.sleep(wait)
 
 
 def main():
@@ -46,8 +74,7 @@ def main():
             with open(path, "rb") as f:
                 if blob_sha1(f.read()) == sha1:
                     continue
-        with urllib.request.urlopen(BASE + name, timeout=30) as r:
-            data = r.read()
+        data = download(BASE + name)
         if blob_sha1(data) != sha1:
             sys.exit("SHA-1 mismatch: %s" % name)
         with open(path, "wb") as f:

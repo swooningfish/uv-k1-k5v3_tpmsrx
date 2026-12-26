@@ -54,9 +54,29 @@ flavour flag, so there are no separate regional code trees.
 
 ## Install
 
-You need a UV-K1 or UV-K5 V3 running F4HWN Labs or Fusion with overlay apps
-(app API level 3 or higher; built against the v7.0.0 SDK). The apps can be
-installed side by side, one per free slot.
+You need a UV-K1 or UV-K5 V3 running the F4HWN firmware. Pick the release that
+matches the radio's firmware:
+
+| Firmware on the radio | Release to download |
+|---|---|
+| v8.0.0 or later | v1.4.0 or later, from [Releases](https://github.com/swooningfish/uv-k1-k5v3_tpmsrx/releases) |
+| v7.0.0 or older, with overlay apps | [v1.3.2](https://github.com/swooningfish/uv-k1-k5v3_tpmsrx/releases/tag/v1.3.2) |
+
+### Firmware v8.0.0
+
+Firmware v8.0.0 changed the app format. Apps built for v7 do not run on v8,
+and apps built for v8 do not run on v7 or older.
+
+To move the radio to v8.0.0, back up its channels and calibration, then open
+[UV Studio](https://armel.github.io/uvstudio/), go to Flash Firmware and select
+v8.0.0 in the official F4HWN firmware list. The firmware's
+[release notes](https://github.com/armel/uv-k1-k5v3-firmware-custom/releases/tag/v8.0.0)
+have the full steps. Then install these apps again; their saved settings may go
+back to the defaults.
+
+### Install the apps
+
+The apps can be installed side by side.
 
 1. Download the zip for your app from the
    [Releases](https://github.com/swooningfish/uv-k1-k5v3_tpmsrx/releases)
@@ -66,8 +86,9 @@ installed side by side, one per free slot.
    [build workflow run](https://github.com/swooningfish/uv-k1-k5v3_tpmsrx/actions)
    also has the raw `.app` files as artifacts.
 2. Open [UV Studio Apps](https://armel.github.io/uvstudio/#apps) in your
-   browser, connect the radio, and install the `.app` from a local file into a
-   free slot.
+   browser and connect the radio. On the Community tab, press `Install a .app`,
+   choose the file and a target slot, then press `Install app`. The firmware
+   version list on the Catalog tab is only for the official apps.
 3. On the radio, open the Apps menu (`F` then `7`), select the app, and press
    `MENU`.
 
@@ -106,10 +127,10 @@ A good decode blinks the green LED, even with the backlight off.
 or `5` change it. `EXIT` closes the menu. The menu also shows the app version.
 Decoding pauses while the menu is open, so a sensor that sends then is missed.
 
-Settings are saved as soon as they change. On F4HWN v7.0.0 or later, a radio
-switched off inside the app starts it again at the next power-on with those
-settings (hold any key while switching on to skip that). A change made less
-than 2 seconds before switching off can be lost.
+Settings are saved as soon as they change. A radio switched off inside the app
+starts it again at the next power-on with those settings (hold any key while
+switching on to skip that). A change made less than 2 seconds before switching
+off can be lost.
 
 ### Stepping back with F
 

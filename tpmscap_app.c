@@ -27,8 +27,9 @@
  * sensors. Only the FSK parsers fit here, so in OOK the PC does all the
  * decoding and no 0x82 records are sent.
  *
- * The app API reserves the K-plug port but does not implement it yet, so
- * this app drives USART1 of the PY32F071 directly. The resident firmware has
+ * The K-plug serial_write of firmware v8.0.0 waits until every byte has left
+ * the UART (~87 us each), longer than the 26 us between two samples, so this
+ * app drives USART1 of the PY32F071 directly. The resident firmware has
  * already set it up at 38400 baud for K5Viewer; the app only changes the
  * baud rate while it runs and restores it on exit. Close UV Studio and
  * K5Viewer first: their frames would mix into the stream.

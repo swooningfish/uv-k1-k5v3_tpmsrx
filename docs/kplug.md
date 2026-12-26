@@ -293,8 +293,10 @@ nibble and a value in its low one:
 | `0x70` | Send the settings record now |
 | `0x8v` | Demod (`v` 1 is OOK) |
 
-The app interface reserves the K-plug port for apps but does not implement it
-yet, so `TPMS CAP` uses the K-plug UART (USART1) directly. The resident
+Firmware v8.0.0 offers the K-plug port to apps, but its `serial_write` waits
+until every byte has left the UART (about 87 us each at 115200 baud), longer
+than the 26 us between two samples. `TPMS CAP` therefore still uses the K-plug
+UART (USART1) directly. The resident
 firmware has already set it up at 38400 baud for K5Viewer, with incoming bytes
 going to a DMA ring for K5Viewer's keys. While it runs, `TPMS CAP` switches the
 UART to 115200 baud and turns that DMA request off so commands reach the app;

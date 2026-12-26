@@ -135,9 +135,9 @@ bursts being recorded at all.
 ## USB logging
 
 Earlier builds sent one line per burst over the USB-C serial port. It was
-removed to make room for the wizard in the 4 KB app space. The only serial port
-the app interface offers is USB-C; the K-plug port is reserved and not
-implemented yet (see `sdk/app_api.h`).
+removed to make room for the wizard in the 4 KB app space. The app
+interface offers both the USB-C and, from firmware v8.0.0, the K-plug serial
+port (see `sdk/app_api.h`).
 
 ## Screen pictures
 

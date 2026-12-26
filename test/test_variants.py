@@ -259,6 +259,16 @@ def test_build_flavours() -> None:
     for name in ("TPMS_FLAVOUR_EU", "TPMS_FLAVOUR_NA", "TPMS_FLAVOUR_EU2", "TPMS_FLAVOUR_NA2",
                  "TPMS_FLAVOUR_EU3"):
         check(name in sh, f"builds {name}")
+    check('TAG = "v8.0.0"' in read("tools/fetch_sdk.py"), "SDK pinned to firmware v8.0.0")
+    # Firmware v8 refuses header version 1 (v7) and v7 refuses version 2. A
+    # stale sdk/ folder would pack version 1 without any build error.
+    build = os.path.join(ROOT, "build")
+    files = os.listdir(build) if os.path.isdir(build) else []
+    apps = sorted(f for f in files if f.endswith(".app"))
+    for name in apps:
+        with open(os.path.join(build, name), "rb") as f:
+            head = f.read(6)
+        check(head == b"FAP1\x02\x00", f"{name} has the v8 header (version 2)")
     check('"${APP}_app.c"' in sh or "${APP}_app.c" in sh, "single tpmsrx_app.c for all apps")
 
 
